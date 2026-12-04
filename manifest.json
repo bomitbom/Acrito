@@ -1,0 +1,25 @@
+{
+  "name": "ACRITO — 萬神星海之界",
+  "short_name": "ACRITO",
+  "description": "2.5D Dark Fantasy ARPG built with Three.js",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0D0A08",
+  "theme_color": "#0D0A08",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

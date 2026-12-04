@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="ACRITO" />
+<meta name="theme-color" content="#0D0A08" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<title>ACRITO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;800&family=JetBrains+Mono:wght@600;700&family=Noto+Sans+TC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css?v=100" />
+</head>
+<body>
+<div class="acrito-intro-screen" id="acritoIntroScreen">
+  <canvas id="acritoIntroCanvas"></canvas>
+  <div class="acrito-intro-content">
+    <div class="acrito-crest-line"></div>
+    <div class="acrito-logo" id="acritoLogo" aria-label="ACRITO">
+      <span class="acrito-ch" style="--i:0">A</span><span class="acrito-ch" style="--i:1">C</span><span class="acrito-ch" style="--i:2">R</span><span class="acrito-ch" style="--i:3">I</span><span class="acrito-ch" style="--i:4">T</span><span class="acrito-ch" style="--i:5">O</span>
+    </div>
+    <div class="acrito-tagline" id="acritoTagline">萬神星海之界・眾神之夢</div>
+    <div class="acrito-menu-btns" id="acritoMenuBtns">
+      <button class="acrito-menu-btn primary" id="introNewGameBtn">新遊戲</button>
+      <button class="acrito-menu-btn" id="introLoadGameBtn">載入存檔</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="prologue-overlay" id="prologueOverlay">
+  <div class="ambient-motes" aria-hidden="true"><span style="--m:0"></span><span style="--m:1"></span><span style="--m:2"></span><span style="--m:3"></span><span style="--m:4"></span><span style="--m:5"></span><span style="--m:6"></span><span style="--m:7"></span><span style="--m:8"></span><span style="--m:9"></span><span style="--m:10"></span><span style="--m:11"></span><span style="--m:12"></span><span style="--m:13"></span></div>
+  <div class="prologue-cinema-box">
+    <div class="prologue-letterbox-top"></div>
+    <canvas id="prologueCanvas"></canvas>
+    <div class="prologue-text-wrap">
+      <div class="prologue-chapter-title" id="prologueChapterTitle"></div>
+      <div class="prologue-subtitle" id="prologueSubtitle"></div>
+    </div>
+    <div class="prologue-letterbox-bot"></div>
+    <button class="prologue-skip-btn" id="prologueSkipBtn">跳過序章 &raquo;</button>
+  </div>
+</div>
+
+
+<div class="create-screen" id="createScreen">
+  <div class="ambient-motes" aria-hidden="true"><span style="--m:0"></span><span style="--m:1"></span><span style="--m:2"></span><span style="--m:3"></span><span style="--m:4"></span><span style="--m:5"></span><span style="--m:6"></span><span style="--m:7"></span><span style="--m:8"></span><span style="--m:9"></span><span style="--m:10"></span><span style="--m:11"></span><span style="--m:12"></span><span style="--m:13"></span></div>
+  <div class="create-card">
+    <div class="create-header">
+      <div class="create-title">ACRITO・角色創建</div>
+      <div class="create-sub">LV.1 初心起始｜LV.5 職業二轉</div>
+    </div>
+    <div class="class-grid" id="classGrid"></div>
+    <div class="create-footer">
+      <div class="name-input-group">
+        <label for="playerNameInput">角色名稱</label>
+        <input id="playerNameInput" class="name-input" type="text" maxlength="14" value="灰石行者" autocomplete="off" />
+      </div>
+      <div class="create-actions">
+        <button class="btn-bronze" id="startGameBtn">進入世界</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tarot-popup-overlay" id="saveSlotOverlay" style="display:none;z-index:10050;">
+  <div class="tarot-popup-dialog" style="width:min(580px,94vw);">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid rgba(235,200,120,0.28);">
+      <div id="saveSlotModalTitle" style="font-size:15px;font-weight:700;color:#FFE28A;">選擇存檔欄位</div>
+      <button class="mini-btn" id="saveSlotCloseBtn">關閉</button>
+    </div>
+    <div id="saveSlotList" class="save-slot-list"></div>
+  </div>
+</div>
+
+<div class="game-shell">
+  <div class="viewport-zone" id="viewportZone">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hud-top-left">
+      <div class="char-plate">
+        <div class="char-strip">
+          <span class="char-lv-txt" id="hudLv">Lv.1</span>
+          <div class="char-id-col">
+            <span class="char-name-txt" id="hudName">-</span>
+            <span class="char-class-txt" id="hudClass">-</span>
+          </div>
+          <span class="char-gold-txt" id="hudGold">0 G</span>
+        </div>
+        <div class="vitals-stack">
+          <div class="vital-pill hp-pill">
+            <div class="vital-fill hp" id="hpFill" style="width:100%"></div>
+            <div class="vital-fill es" id="esFill" style="width:0%"></div>
+            <div class="vital-gloss"></div>
+            <div class="vital-text" id="hpText">100 / 100</div>
+          </div>
+          <div class="vital-pill mp-pill">
+            <div class="vital-fill mp" id="mpFill" style="width:100%"></div>
+            <div class="vital-gloss"></div>
+            <div class="vital-text" id="mpText">80 / 80</div>
+          </div>
+        </div>
+        <div class="exp-bar-wrap" title="經驗值"><div class="exp-bar-fill" id="expFill"></div></div>
+      </div>
+      <div class="action-bars-row">
+        <div class="tarot-qwer-bar" id="tarotQwerBar"></div>
+        <div class="skill-bar" id="skillBar"></div>
+        <div class="flask-bar" id="flaskBar">
+          <button class="flask-slot flask-hp" id="flaskHpBtn" title="生命藥劑 [D]">
+            <div class="flask-liquid" id="flaskHpFill" style="height:100%"></div>
+            <img class="flask-icon-img" id="flaskHpImg" alt="生命藥劑">
+            <span class="flask-key">D</span>
+            <span class="flask-uses" id="flaskHpUses">3/3</span>
+          </button>
+          <button class="flask-slot flask-mp" id="flaskMpBtn" title="魔力藥劑 [F]">
+            <div class="flask-liquid" id="flaskMpFill" style="height:100%"></div>
+            <img class="flask-icon-img" id="flaskMpImg" alt="魔力藥劑">
+            <span class="flask-key">F</span>
+            <span class="flask-uses" id="flaskMpUses">3/3</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="boss-cast-banner" id="bossCastBanner"><div class="boss-cast-name" id="bossCastName"></div><div class="boss-cast-bar-bg"><div class="boss-cast-bar-fill" id="bossCastFill"></div></div></div>
+
+    <div id="grandBossBarWrap" class="grand-boss-bar-wrap">
+      <div class="gb-crest-top">✦</div>
+      <div class="gb-frame">
+        <span class="gb-wing gb-wing-l">❦</span>
+        <div class="gb-track">
+          <div id="grandBossFill" class="gb-fill"></div>
+          <div id="grandBossName" class="gb-name">終局首領</div>
+        </div>
+        <span class="gb-wing gb-wing-r">❦</span>
+      </div>
+      <div id="grandBossHpText" class="gb-hp-text">Lv.50 · 0 / 0</div>
+    </div>
+    <div class="target-bar-wrap" id="targetBarWrap">
+      <div class="target-name-line">
+        <span id="targetName">-</span>
+        <span id="targetLv" style="font-family:var(--font-num);color:var(--bronze-light)">Lv.1</span>
+      </div>
+      <div class="target-mods-line" id="targetMods"></div>
+      <div class="target-hp-bg"><div class="target-hp-fill" id="targetHpFill" style="width:100%"></div></div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="top-right-controls">
+        <button class="map-pill-top" id="mapPillTop">暮光石城</button>
+        <button class="hud-sq-btn" id="btnRecenter" title="置中視角">中</button>
+        <button class="hud-sq-btn" id="btnPause" title="暫停">II</button>
+        <button class="hud-sq-btn" id="btnMute" title="音效">音</button>
+        <button class="hud-sq-btn" id="btnPerf" title="效能監測 (F8)">監</button>
+        <button class="mob-log-toggle" id="mobAutoBtn">自動</button>
+        <button class="mob-log-toggle" id="mobSaveBtn">存檔</button>
+        <button class="mob-log-toggle" id="mobLogToggle">日誌</button>
+      </div>
+      <div id="perfOverlay" class="perf-overlay" style="display:none;">-- FPS</div>
+      <div class="minimap-frame" title="點擊小地圖移動">
+        <canvas id="minimapCanvas" width="156" height="118"></canvas>
+        <div class="minimap-coords" id="minimapCoords">0, 0</div>
+      </div>
+    </div>
+
+
+    <!-- iPhone / Mobile Virtual Joystick & Action Pad -->
+    <div class="mobile-joy-zone" id="mobileJoyZone"><div class="mobile-joy-thumb" id="mobileJoyThumb"></div></div>
+    <div class="mobile-action-pad" id="mobileActionPad">
+      <button class="mob-sk-btn" data-sk="1"><canvas width="44" height="44"></canvas><span class="mob-sk-cd"></span></button>
+      <button class="mob-sk-btn" data-sk="2"><canvas width="44" height="44"></canvas><span class="mob-sk-cd"></span></button>
+      <button class="mob-sk-btn" data-sk="3"><canvas width="44" height="44"></canvas><span class="mob-sk-cd"></span></button>
+      <button class="mob-tarot-btn locked" id="mobTarotBtn"><span class="mob-sk-cd">神韻</span></button>
+      <button class="mob-btn-atk" id="mobBtnAtk">攻擊</button>
+    </div>
+
+    <div class="hud-bottom-right">
+      <button class="zone-action-pill" id="zoneActionPill">進入副本</button>
+    </div>
+  </div>
+
+  <div class="bottom-zone">
+    <div class="parchment-panel">
+      <div class="ribbon-tabs">
+        <button class="ribbon-tab active" data-cat="all">綜合</button>
+        <button class="ribbon-tab" data-cat="combat">戰鬥</button>
+        <button class="ribbon-tab" data-cat="loot">掉落</button>
+        <button class="ribbon-tab" data-cat="system">系統</button>
+        <div class="ribbon-spacer"></div>
+        <span class="timer-badge" id="sessionTimer">00:00:00</span>
+      </div>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="parchment-footer">
+        <div class="parchment-status-box" id="parchmentStatus">暮光石城</div>
+        <div class="parchment-footer-btns">
+          <button class="mini-parch-btn" id="btnAutoSkill">自動技：關</button>
+          <button class="mini-parch-btn danger" id="btnQuickSell">清白藍</button>
+          <button class="mini-parch-btn" id="btnSave">存檔</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn" data-modal="char">
+        <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-4 12.5-4 14 0"/></svg>
+        <span>角色</span>
+      </button>
+      <button class="nav-btn" data-modal="equip">
+        <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/></svg>
+        <span>裝備</span>
+      </button>
+      <button class="nav-btn" data-modal="craft">
+        <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l6 6-9 9-6-6 9-9z"/><path d="M4 20l4-4"/></svg>
+        <span>鍛造</span>
+      </button>
+      <button class="nav-btn" data-modal="skills">
+        <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>
+        <span>技能</span>
+      </button>
+      <button class="nav-btn" data-modal="talents" style="position:relative;">
+        <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="2"/><circle cx="19" cy="17" r="2"/><circle cx="5" cy="17" r="2"/><line x1="12" y1="6" x2="12" y2="9"/><line x1="14.5" y1="13.5" x2="17.3" y2="15.8"/><line x1="9.5" y1="13.5" x2="6.7" y2="15.8"/></svg>
+        <span>天賦</span>
+        <span class="nav-badge" id="talentNavBadge">1</span>
+      </button>
+      <button class="nav-btn" data-modal="tarot">
+        <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 8l1.6 3.2L17 12l-3.4.8L12 16l-1.6-3.2L7 12l3.4-.8L12 8z"/></svg>
+        <span>塔羅</span>
+      </button>
+
+<button class="nav-btn" data-modal="map">
+        <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        <span>地圖</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-window">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">視窗</div>
+      <button class="modal-close" id="modalCloseBtn">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast-msg" id="toastMsg"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="env_models_bundle.js?v=80"></script>
+<script src="boss_props_bundle.js?v=97"></script>
+<script src="assets_manifest.js"></script>
+  <script src="hunter_tier3_manifest.js?v=80"></script>
+  <script src="weapons_3d_bundle.js?v=80"></script>
+<script src="equipment_engine.js?v=93"></script>
+<script src="pillar_texture_bundle.js?v=95"></script>
+<script src="world_and_sprites.js?v=99"></script>
+<script src="premium_skills_vfx.js?v=80"></script>
+<script src="aaa_caster_frost_vfx.js?v=80"></script>
+  <script src="aaa_hunter_tier3_vfx.js?v=84"></script>
+<script src="skill_vfx_engine.js?v=80"></script>
+<script src="hyper_meteor_vfx.js?v=80"></script>
+<script src="ui_icons_bundle.js?v=80"></script>
+<script src="skill_icons_bundle.js?v=80"></script>
+<script src="npc_models_bundle.js?v=80"></script>
+<script src="talent_tree_engine.js?v=80"></script>
+<script src="prologue_art_bundle.js?v=80"></script>
+<script src="world_map_art_bundle.js?v=80"></script>
+<script src="bgm_audio_bundle.js?v=80"></script>
+<script src="tarot_cards_bundle.js?v=92"></script>
+<script src="aaa_tarot_vfx.js?v=83"></script>
+  <script src="aaa_tarot_vfx_ext11.js?v=88"></script>
+<script src="aaa_boss_vfx.js?v=80"></script>
+  <script src="ten_thousand_swords_vfx.js?v=83"></script>
+  <script src="tarot_engine.js?v=91"></script>
+<script src="game_core.js?v=100"></script>
+</body>
+</html>
